@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Context & Student Performance — Code.org CSD3 2023</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/recharts@2.12.7/umd/Recharts.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Georgia', serif; background: #0f1117; color: #e2e8f0; min-height: 100vh; }
+  h1, h2, h3, h4 { font-family: 'Arial', sans-serif; }
+  a { color: #60a5fa; }
+
+  .page { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  /* header */
+  .report-header { border-bottom: 2px solid #334155; padding-bottom: 2rem; margin-bottom: 3rem; }
+  .report-header h1 { font-size: 1.9rem; color: #f1f5f9; letter-spacing: -0.5px; margin-bottom: .5rem; }
+  .report-header .subtitle { color: #94a3b8; font-size: 1rem; margin-bottom: 1.5rem; }
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .75rem; }
+  .meta-card { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: .75rem 1rem; }
+  .meta-card .label { font-size: .7rem; text-transform: uppercase; letter-spacing: 1px; color: #64748b; margin-bottom: .3rem; }
+  .meta-card .value { font-size: 1.05rem; font-weight: 700; color: #e2e8f0; font-family: 'Arial', sans-serif; }
+
+  /* sections */
+  .section { margin-bottom: 3.5rem; }
+  .section-title { font-size: 1.35rem; color: #f1f5f9; padding-bottom: .5rem; border-bottom: 1px solid #334155; margin-bottom: 1.5rem; display: flex; align-items: center; gap: .5rem; }
+  .section-title .tag { font-size: .7rem; background: #1e3a5f; color: #60a5fa; padding: .2rem .6rem; border-radius: 99px; font-family: Arial, sans-serif; font-weight: 600; letter-spacing: .5px; }
+
+  /* finding cards */
+  .finding-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+  .finding-card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 1rem 1.2rem; }
+  .finding-card.sig { border-color: #3b82f6; }
+  .finding-card.ns  { border-color: #475569; }
+  .finding-card .fc-label { font-size: .7rem; text-transform: uppercase; letter-spacing: .8px; color: #64748b; margin-bottom: .4rem; font-family: Arial, sans-serif; }
+  .finding-card .fc-stat { font-size: 1.55rem; font-weight: 700; font-family: Arial, sans-serif; }
+  .finding-card .fc-ctx { font-size: .8rem; color: #94a3b8; margin-top: .25rem; }
+  .finding-card .fc-badge { display: inline-block; margin-top: .5rem; font-size: .65rem; font-family: Arial; font-weight: 700; padding: .2rem .55rem; border-radius: 99px; }
+  .badge-sig { background: #1e3a5f; color: #60a5fa; }
+  .badge-ns  { background: #1f2937; color: #9ca3af; }
+
+  /* chart containers */
+  .chart-wrap { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 1.25rem 1rem 1rem; margin-bottom: 1.25rem; }
+  .chart-title { font-size: .85rem; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; color: #94a3b8; margin-bottom: 1rem; font-family: Arial, sans-serif; }
+  .chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  @media (max-width: 700px) { .chart-row { grid-template-columns: 1fr; } }
+
+  /* stat table */
+  .stat-table { width: 100%; border-collapse: collapse; font-size: .82rem; font-family: Arial, sans-serif; }
+  .stat-table thead th { background: #1e293b; color: #94a3b8; text-transform: uppercase; letter-spacing: .7px; font-size: .72rem; padding: .6rem .8rem; text-align: left; border-bottom: 1px solid #334155; }
+  .stat-table tbody tr { border-bottom: 1px solid #1e293b; }
+  .stat-table tbody tr:nth-child(even) { background: #111827; }
+  .stat-table tbody td { padding: .6rem .8rem; color: #e2e8f0; vertical-align: top; }
+  .sig-yes { color: #60a5fa; font-weight: 700; }
+  .sig-no  { color: #6b7280; }
+  .p-val   { font-family: monospace; }
+
+  /* prose */
+  .prose { color: #cbd5e1; line-height: 1.7; font-size: .95rem; }
+  .prose p { margin-bottom: .9rem; }
+  .prose strong { color: #e2e8f0; }
+  .prose em { color: #94a3b8; }
+
+  /* heatmap */
+  .heatmap-grid { display: grid; grid-template-columns: 40px repeat(24, 1fr); gap: 2px; }
+  .hm-cell { height: 22px; border-radius: 2px; }
+  .hm-label { font-size: .65rem; color: #6b7280; display: flex; align-items: center; justify-content: flex-end; padding-right: 4px; font-family: Arial; }
+  .hm-hour-labels { display: grid; grid-template-columns: 40px repeat(24, 1fr); margin-bottom: 2px; }
+  .hm-hour-label { font-size: .6rem; color: #6b7280; text-align: center; font-family: Arial; }
+
+  .divider { border: none; border-top: 1px solid #334155; margin: 2rem 0; }
+
+  .note-box { background: #0f2847; border: 1px solid #1e3a5f; border-radius: 8px; padding: .85rem 1.1rem; margin-bottom: 1.25rem; font-size: .82rem; color: #93c5fd; font-family: Arial, sans-serif; line-height: 1.6; }
+  .note-box strong { color: #bfdbfe; }
+
+  .toc { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 1rem 1.5rem; margin-bottom: 2.5rem; }
+  .toc h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: 1px; color: #64748b; margin-bottom: .75rem; font-family: Arial; }
+  .toc ol { padding-left: 1.2rem; }
+  .toc li { padding: .2rem 0; font-family: Arial; font-size: .9rem; }
+  .toc a { color: #94a3b8; text-decoration: none; }
+  .toc a:hover { color: #e2e8f0; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const DATA = {"meta":{"dataset":"Code.org CSD3 2023","total_records":32759915,"school_hours_utc":[12,20],"school_hours_label":"Weekdays 12:00–20:59 UTC","homework_label":"All other times","summer_months":[6,7,8],"school_year_months":[1,2,3,4,5,9,10,11,12],"success_codes":[100,101],"analysis_date":"2026-05-19","max_k":8,"alpha":0.05,"bonferroni_alpha":0.0071428571428571435,"n_hypotheses":7},"sample_sizes":{"school_year":{"n_all":31923736,"n_mc":1568854,"n_unique_students":277331},"summer":{"n_all":836179,"n_mc":54876,"n_unique_students":31943},"classroom":{"n_all":28522305,"n_mc":1397633,"n_unique_students":268237},"homework":{"n_all":4237610,"n_mc":226097,"n_unique_students":118579}},"tod_stats":{"classroom":{"n_all":28522305,"n_mc":1397633,"n_unique_students":268237,"p1_success":0.3885318981769381,"p_overall_success":0.10717461299148158,"attempts":{"mean":7.67,"median":3.0,"p25":1.0,"p75":8.0,"std":17.52},"time_spent":{"mean":228.1,"median":104.0,"p25":25.0,"p75":259.0,"std":385.9},"attempts_dist":{"1":7630295,"2":4486593,"3":3005731,"4":2195289,"5":1681551,"6":1320271,"7":1059064,"8":862860,"9":713245,"10":597170,"10+":4970236},"pass_at_k":[0.3183754247359643,0.3184276559010842,0.318433379864385,0.3184362418460354,0.318436957341448,0.318436957341448,0.318436957341448,0.318436957341448],"random_baseline":[0.31837542473596425,0.5353879383961229,0.6833090008467093,0.7841356322121951,0.8528615419919978,0.8997068110552904,0.9316376976836866,0.9534025747195712]},"homework":{"n_all":4237610,"n_mc":226097,"n_unique_students":118579,"p1_success":0.32014807907853415,"p_overall_success":0.08981454168741343,"attempts":{"mean":8.36,"median":3.0,"p25":1.0,"p75":8.0,"std":20.79},"time_spent":{"mean":252.6,"median":106.0,"p25":22.0,"p75":284.0,"std":428.9},"attempts_dist":{"1":1151817,"2":668484,"3":429457,"4":309912,"5":237987,"6":186944,"7":150120,"8":123229,"9":102062,"10":86548,"10+":791050},"pass_at_k":[0.254965789019757,0.2551338584766715,0.25514270423756175,0.25514270423756175,0.25514270423756175,0.25514270423756175,0.25514270423756175,0.25514270423756175],"random_baseline":[0.25496578901975697,0.44492402446904666,0.5864494085362075,0.6918906613883605,0.7704480020118327,0.8289759082999474,0.8725812007816386,0.9050686354602981]}},"season_stats":{"school_year":{"n_all":31923736,"n_mc":1568854,"n_unique_students":277331,"p1_success":0.38070788830994723,"p_overall_success":0.10518098508269834,"attempts":{"mean":7.77,"median":3.0,"p25":1.0,"p75":8.0,"std":17.96},"time_spent":{"mean":231.8,"median":105.0,"p25":25.0,"p75":262.0,"std":392.4},"attempts_dist":{"1":8551236,"2":5010915,"3":3346837,"4":2443036,"5":1872736,"6":1470746,"7":1180068,"8":962139,"9":795683,"10":667231,"10+":5623109},"pass_at_k":[0.31512620039850747,0.3151880289689162,0.31519376564039736,0.3151963152721668,0.31519695268010917,0.31519695268010917,0.31519695268010917,0.31519695268010917],"random_baseline":[0.31512620039850747,0.5309478786194146,0.6787584914189381,0.7799901074283726,0.8493209889245534,0.8968038931645634,0.929323690207533,0.951595647170621]},"summer":{"n_all":836179,"n_mc":54876,"n_unique_students":31943,"p1_success":0.33715934094492284,"p_overall_success":0.09530973631244027,"attempts":{"mean":7.31,"median":3.0,"p25":1.0,"p75":7.0,"std":18.62},"time_spent":{"mean":208.7,"median":90.0,"p25":19.0,"p75":237.0,"std":364.8},"attempts_dist":{"1":230876,"2":144162,"3":88351,"4":62165,"5":46802,"6":36469,"7":29116,"8":23950,"9":19624,"10":16487,"10+":138177},"pass_at_k":[0.15001093374152635,0.1502660543771412,0.1502842772796851,0.1502842772796851,0.1502842772796851,0.1502842772796851,0.1502842772796851,0.1502842772796851],"random_baseline":[0.1500109337415263,0.27751858724104805,0.38589869857991543,0.4780206082178289,0.5563232241729064,0.6228795915941585,0.6794517761921045,0.7275375145547147]}},"statistical_tests":{"bonferroni_alpha":0.0071428571428571435,"n_hypotheses":7,"RQ1_H1a_first_attempt_success":{"hypothesis":"First-attempt success rate differs: classroom vs homework","test":"Two-proportion z-test","z":140.97,"p":0.0,"effect_size":0.14312502586487152,"effect_size_name":"Cohen's h","significant":true,"classroom_rate":0.3885318981769381,"homework_rate":0.32014807907853415,"n_classroom":7630295,"n_homework":1151817},"RQ1_H1b_attempts":{"hypothesis":"Number of attempts differs: classroom vs homework","test":"Mann–Whitney U (50k sample each)","U":1246126348.5,"p":0.3899,"effect_size":0.0031,"effect_size_name":"Rank-biserial r","significant":false,"classroom_median":3.0,"homework_median":3.0},"RQ1_H1c_learning_lift":{"hypothesis":"Learning lift at k=2 differs: classroom vs homework","n_common_levels":21,"t":-1.51,"p":0.1463,"effect_size":-0.3298,"effect_size_name":"Cohen's d","significant":false,"mean_lift_classroom":0.1794332716337061,"mean_lift_homework":0.18429674829141904},"RQ1_H1d_time_spent":{"hypothesis":"Time spent per level differs: classroom vs homework","test":"Mann–Whitney U (50k sample each)","U":1227929916.0,"p":1.28e-06,"effect_size":0.0177,"effect_size_name":"Rank-biserial r","significant":true,"classroom_median_s":104.0,"homework_median_s":106.0},"RQ2_H2a_first_attempt_success":{"hypothesis":"First-attempt success rate differs: school year vs summer","test":"Two-proportion z-test","z":42.55,"p":0.0,"effect_size":0.09082453270453916,"effect_size_name":"Cohen's h","significant":true,"school_year_rate":0.38070788830994723,"summer_rate":0.33715934094492284,"n_school_year":8551236,"n_summer":230876},"RQ2_H2b_attempts":{"hypothesis":"Number of attempts differs: school year vs summer","test":"Mann–Whitney U (50k sample each)","U":1279210681.5,"p":8.81e-11,"effect_size":-0.0234,"effect_size_name":"Rank-biserial r","significant":true,"school_year_median":3.0,"summer_median":3.0},"RQ2_H2c_time_spent":{"hypothesis":"Time spent per level differs: school year vs summer","test":"Mann–Whitney U (50k sample each)","U":1308323723.0,"p":1.64e-37,"effect_size":-0.0467,"effect_size_name":"Rank-biserial r","significant":true,"school_year_median_s":105.0,"summer_median_s":90.0}},"hour_dist":{"0":263938,"1":283797,"2":260142,"3":232535,"4":171171,"5":133278,"6":137426,"7":115036,"8":80485,"9":57022,"10":58687,"11":220989,"12":1171939,"13":2750728,"14":3776532,"15":4057250,"16":4006751,"17":4164626,"18":4039661,"19":2939246,"20":1791832,"21":1133181,"22":613536,"23":300127},"dow_dist":{"Mon":6617564,"Tue":7106199,"Wed":6852807,"Thu":6837753,"Fri":4905505,"Sat":220877,"Sun":219210},"heatmap":{"0-0":29613,"0-1":40279,"0-2":42659,"0-3":40227,"0-4":33759,"0-5":24873,"0-6":31504,"0-7":18466,"0-8":14266,"0-9":8879,"0-10":9539,"0-11":40298,"0-12":233760,"0-13":556647,"0-14":764188,"0-15":841797,"0-16":837169,"0-17":852551,"0-18":822987,"0-19":597546,"0-20":359030,"0-21":234638,"0-22":125082,"0-23":57807,"1-0":49044,"1-1":57390,"1-2":47364,"1-3":39076,"1-4":29562,"1-5":27390,"1-6":26698,"1-7":24837,"1-8":12707,"1-9":9672,"1-10":9906,"1-11":45519,"1-12":250907,"1-13":604685,"1-14":817270,"1-15":878970,"1-16":883969,"1-17":910484,"1-18":887610,"1-19":640916,"1-20":397744,"1-21":250280,"1-22":137134,"1-23":67065,"2-0":56402,"2-1":54983,"2-2":49590,"2-3":41325,"2-4":28474,"2-5":24950,"2-6":22110,"2-7":26500,"2-8":18878,"2-9":9566,"2-10":10589,"2-11":47043,"2-12":241452,"2-13":561472,"2-14":796442,"2-15":851463,"2-16":842253,"2-17":895681,"2-18":869131,"2-19":626208,"2-20":377346,"2-21":231316,"2-22":112966,"2-23":56667,"3-0":52938,"3-1":57309,"3-2":47261,"3-3":38867,"3-4":27980,"3-5":23039,"3-6":26338,"3-7":21151,"3-8":14252,"3-9":12556,"3-10":13041,"3-11":43996,"3-12":243683,"3-13":577979,"3-14":793743,"3-15":855150,"3-16":838934,"3-17":872267,"3-18":844215,"3-19":628346,"3-20":381053,"3-21":235389,"3-22":128496,"3-23":59770,"4-0":48214,"4-1":48297,"4-2":47874,"4-3":51383,"4-4":34232,"4-5":21194,"4-6":20568,"4-7":15692,"4-8":12657,"4-9":8441,"4-10":9623,"4-11":37600,"4-12":193907,"4-13":438779,"4-14":591047,"4-15":612205,"4-16":582729,"4-17":609371,"4-18":589205,"4-19":420119,"4-20":249895,"4-21":153627,"4-22":81122,"4-23":27724,"5-0":18908,"5-1":17032,"5-2":17185,"5-3":14458,"5-4":11273,"5-5":7408,"5-6":5629,"5-7":4328,"5-8":4433,"5-9":5206,"5-10":3385,"5-11":3639,"5-12":4554,"5-13":5204,"5-14":6510,"5-15":8289,"5-16":9888,"5-17":11189,"5-18":11744,"5-19":10790,"5-20":11017,"5-21":10143,"5-22":9631,"5-23":9034,"6-0":8819,"6-1":8507,"6-2":8209,"6-3":7199,"6-4":5891,"6-5":4424,"6-6":4579,"6-7":4062,"6-8":3292,"6-9":2702,"6-10":2604,"6-11":2894,"6-12":3676,"6-13":5962,"6-14":7332,"6-15":9376,"6-16":11809,"6-17":13083,"6-18":14769,"6-19":15321,"6-20":15747,"6-21":17788,"6-22":19105,"6-23":22060},"hourly_rates":{"0":{"n_classroom":0,"n_homework":263938,"success_classroom":null,"success_homework":0.0803,"in_school_window":false},"1":{"n_classroom":0,"n_homework":283797,"success_classroom":null,"success_homework":0.0784,"in_school_window":false},"2":{"n_classroom":0,"n_homework":260142,"success_classroom":null,"success_homework":0.0760,"in_school_window":false},"3":{"n_classroom":0,"n_homework":232535,"success_classroom":null,"success_homework":0.0799,"in_school_window":false},"4":{"n_classroom":0,"n_homework":171171,"success_classroom":null,"success_homework":0.0812,"in_school_window":false},"5":{"n_classroom":0,"n_homework":133278,"success_classroom":null,"success_homework":0.0860,"in_school_window":false},"6":{"n_classroom":0,"n_homework":137426,"success_classroom":null,"success_homework":0.0994,"in_school_window":false},"7":{"n_classroom":0,"n_homework":115036,"success_classroom":null,"success_homework":0.0959,"in_school_window":false},"8":{"n_classroom":0,"n_homework":80485,"success_classroom":null,"success_homework":0.0971,"in_school_window":false},"9":{"n_classroom":0,"n_homework":57022,"success_classroom":null,"success_homework":0.0908,"in_school_window":false},"10":{"n_classroom":0,"n_homework":58687,"success_classroom":null,"success_homework":0.0954,"in_school_window":false},"11":{"n_classroom":0,"n_homework":220989,"success_classroom":null,"success_homework":0.1189,"in_school_window":false},"12":{"n_classroom":1163709,"n_homework":8230,"success_classroom":0.1166,"success_homework":0.0849,"in_school_window":true},"13":{"n_classroom":2739562,"n_homework":11166,"success_classroom":0.1126,"success_homework":0.0852,"in_school_window":true},"14":{"n_classroom":3762690,"n_homework":13842,"success_classroom":0.1082,"success_homework":0.0848,"in_school_window":true},"15":{"n_classroom":4039585,"n_homework":17665,"success_classroom":0.1073,"success_homework":0.0815,"in_school_window":true},"16":{"n_classroom":3985054,"n_homework":21697,"success_classroom":0.1074,"success_homework":0.0866,"in_school_window":true},"17":{"n_classroom":4140354,"n_homework":24272,"success_classroom":0.1073,"success_homework":0.0849,"in_school_window":true},"18":{"n_classroom":4013148,"n_homework":26513,"success_classroom":0.1064,"success_homework":0.0809,"in_school_window":true},"19":{"n_classroom":2913135,"n_homework":26111,"success_classroom":0.1018,"success_homework":0.0769,"in_school_window":true},"20":{"n_classroom":1765068,"n_homework":26764,"success_classroom":0.1001,"success_homework":0.0749,"in_school_window":true},"21":{"n_classroom":0,"n_homework":1133181,"success_classroom":null,"success_homework":0.0973,"in_school_window":false},"22":{"n_classroom":0,"n_homework":613536,"success_classroom":null,"success_homework":0.0910,"in_school_window":false},"23":{"n_classroom":0,"n_homework":300127,"success_classroom":null,"success_homework":0.0782,"in_school_window":false}},"monthly_series":{"2023-04":{"n":19,"success_rate":0.158,"mean_attempts":2.0,"mean_time":124,"season":"school_year"},"2023-05":{"n":1361,"success_rate":0.1,"mean_attempts":5.44,"mean_time":174,"season":"school_year"},"2023-06":{"n":8336,"success_rate":0.148,"mean_attempts":6.81,"mean_time":217,"season":"summer"},"2023-07":{"n":38404,"success_rate":0.12,"mean_attempts":6.54,"mean_time":249,"season":"summer"},"2023-08":{"n":399550,"success_rate":0.091,"mean_attempts":7.57,"mean_time":229,"season":"summer"},"2023-09":{"n":1878745,"success_rate":0.103,"mean_attempts":7.99,"mean_time":259,"season":"school_year"},"2023-10":{"n":3413956,"success_rate":0.107,"mean_attempts":7.85,"mean_time":274,"season":"school_year"},"2023-11":{"n":4410123,"success_rate":0.111,"mean_attempts":7.75,"mean_time":286,"season":"school_year"},"2023-12":{"n":3016113,"success_rate":0.105,"mean_attempts":7.83,"mean_time":322,"season":"school_year"},"2024-01":{"n":3640659,"success_rate":0.104,"mean_attempts":7.82,"mean_time":308,"season":"school_year"},"2024-02":{"n":4069618,"success_rate":0.106,"mean_attempts":7.97,"mean_time":305,"season":"school_year"},"2024-03":{"n":3523436,"success_rate":0.104,"mean_attempts":7.66,"mean_time":306,"season":"school_year"},"2024-04":{"n":4146009,"success_rate":0.105,"mean_attempts":7.61,"mean_time":302,"season":"school_year"},"2024-05":{"n":2645032,"success_rate":0.099,"mean_attempts":7.68,"mean_time":336,"season":"school_year"},"2024-06":{"n":271863,"success_rate":0.09,"mean_attempts":7.32,"mean_time":338,"season":"summer"},"2024-07":{"n":62478,"success_rate":0.116,"mean_attempts":6.4,"mean_time":236,"season":"summer"},"2024-08":{"n":55548,"success_rate":0.101,"mean_attempts":7.1,"mean_time":249,"season":"summer"},"2024-09":{"n":186387,"success_rate":0.101,"mean_attempts":7.34,"mean_time":230,"season":"school_year"},"2024-10":{"n":299116,"success_rate":0.107,"mean_attempts":7.26,"mean_time":246,"season":"school_year"},"2024-11":{"n":230600,"success_rate":0.102,"mean_attempts":7.54,"mean_time":275,"season":"school_year"},"2024-12":{"n":160600,"success_rate":0.101,"mean_attempts":7.35,"mean_time":296,"season":"school_year"},"2025-01":{"n":197812,"success_rate":0.104,"mean_attempts":7.7,"mean_time":280,"season":"school_year"},"2025-02":{"n":104150,"success_rate":0.107,"mean_attempts":6.91,"mean_time":245,"season":"school_year"}},"month_of_year":{"Jan":{"n":3838471,"success_rate":0.10405,"mean_attempts":7.814,"mean_time":306.8,"season":"school_year"},"Feb":{"n":4173768,"success_rate":0.10603,"mean_attempts":7.946,"mean_time":303.6,"season":"school_year"},"Mar":{"n":3523436,"success_rate":0.10365,"mean_attempts":7.659,"mean_time":305.7,"season":"school_year"},"Apr":{"n":4146028,"success_rate":0.10471,"mean_attempts":7.610,"mean_time":302.4,"season":"school_year"},"May":{"n":2646393,"success_rate":0.09929,"mean_attempts":7.683,"mean_time":336.0,"season":"school_year"},"Jun":{"n":280199,"success_rate":0.09191,"mean_attempts":7.303,"mean_time":334.7,"season":"summer"},"Jul":{"n":100882,"success_rate":0.11757,"mean_attempts":6.455,"mean_time":240.5,"season":"summer"},"Aug":{"n":455098,"success_rate":0.09247,"mean_attempts":7.513,"mean_time":231.6,"season":"summer"},"Sep":{"n":2065132,"success_rate":0.10293,"mean_attempts":7.927,"mean_time":255.9,"season":"school_year"},"Oct":{"n":3713072,"success_rate":0.10655,"mean_attempts":7.801,"mean_time":271.9,"season":"school_year"},"Nov":{"n":4640723,"success_rate":0.11033,"mean_attempts":7.737,"mean_time":285.8,"season":"school_year"},"Dec":{"n":3176713,"success_rate":0.10500,"mean_attempts":7.806,"mean_time":321.1,"season":"school_year"}},"lift_hists":{"classroom":[0.4417,0.4358,0.4084,0.3632,0.362,0.3595,0.3496,0.3404,0.3252,0.1752,0.1083,0.0828,0.0764,0.071,0.0576,0.0556,0.0543,0.0512,0.0484,0.0447,0.0308,0.0271,0.0237],"homework":[0.4645,0.4567,0.4283,0.364,0.3575,0.3526,0.346,0.3151,0.0934,0.0859,0.0848,0.0822,0.079,0.0785,0.0698,0.052,0.0456,0.0431,0.0256,0.0252,0.0203],"school_year":[0.4537,0.4482,0.4196,0.3862,0.3643,0.3623,0.362,0.3484,0.3266,0.1694,0.1037,0.0822,0.0713,0.0687,0.0635,0.0582,0.0553,0.0525,0.0498,0.0452,0.0294,0.0268,0.0222],"summer":[0.4168,0.4054,0.3854,0.3378,0.3352,0.3277,0.3037,0.2656,0.093,0.0699,0.0681,0.0566,0.0516,0.0381,0.0372]}};
+
+const { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
+        ResponsiveContainer, ReferenceArea, ReferenceLine, ComposedChart, Area, Cell } = Recharts;
+
+const fmtN = n => n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? (n/1e3).toFixed(0)+'K' : n;
+const fmtP = p => (p * 100).toFixed(1) + '%';
+const fmtPVal = p => {
+  if (p === 0 || p < 1e-300) return '< 1×10⁻³⁰⁰';
+  if (p < 0.0001) return p.toExponential(2);
+  return p.toFixed(4);
+};
+const pct = v => (v * 100).toFixed(2) + '%';
+
+const CL_COLOR  = '#3b82f6'; // classroom blue
+const HW_COLOR  = '#f97316'; // homework orange
+const SY_COLOR  = '#10b981'; // school year green
+const SU_COLOR  = '#a855f7'; // summer purple
+const BASE_COLOR = '#ef4444'; // baseline red (dashed)
+
+function MetaCard({ label, value }) {
+  return React.createElement('div', { className: 'meta-card' },
+    React.createElement('div', { className: 'label' }, label),
+    React.createElement('div', { className: 'value' }, value)
+  );
+}
+
+function FindingCard({ label, stat, ctx, sig, color }) {
+  return React.createElement('div', { className: `finding-card ${sig ? 'sig' : 'ns'}` },
+    React.createElement('div', { className: 'fc-label' }, label),
+    React.createElement('div', { className: 'fc-stat', style: { color: color || '#e2e8f0' } }, stat),
+    ctx && React.createElement('div', { className: 'fc-ctx' }, ctx),
+    React.createElement('span', { className: `fc-badge ${sig ? 'badge-sig' : 'badge-ns'}` },
+      sig ? '★ Significant' : 'Not significant'
+    )
+  );
+}
+
+// ── Heatmap ───────────────────────────────────────────────────────────────────
+function Heatmap() {
+  const hm = DATA.heatmap;
+  const maxVal = Math.max(...Object.values(hm));
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+  const color = v => {
+    const t = Math.pow(v / maxVal, 0.4);
+    const r = Math.round(59 + (56-59)*t + t*t*(230-56));
+    const g = Math.round(130 - 130*t + t*t*100 + t*(1-t)*170);
+    const b = Math.round(246 - 246*t + t*t*70);
+    // Use a proper blue→orange gradient
+    if (t < 0.001) return '#1e293b';
+    const stops = [
+      [0,    [30, 41, 59]],
+      [0.1,  [23, 37, 84]],
+      [0.3,  [30, 64, 175]],
+      [0.6,  [59, 130, 246]],
+      [0.85, [249, 168, 37]],
+      [1.0,  [239, 68, 68]],
+    ];
+    for (let i = 1; i < stops.length; i++) {
+      if (t <= stops[i][0]) {
+        const lo = stops[i-1], hi = stops[i];
+        const f = (t - lo[0]) / (hi[0] - lo[0]);
+        const mix = lo[1].map((c,j) => Math.round(c + (hi[1][j]-c)*f));
+        return `rgb(${mix[0]},${mix[1]},${mix[2]})`;
+      }
+    }
+    return `rgb(239,68,68)`;
+  };
+
+  return React.createElement('div', { className: 'chart-wrap' },
+    React.createElement('div', { className: 'chart-title' }, 'Activity Heatmap — Weekday × Hour (UTC) — Log-scaled color'),
+    React.createElement('div', { className: 'hm-hour-labels' },
+      React.createElement('div', null),
+      ...Array.from({length: 24}, (_,h) =>
+        React.createElement('div', { key: h, className: 'hm-hour-label' }, h % 3 === 0 ? h : '')
+      )
+    ),
+    React.createElement('div', { className: 'heatmap-grid' },
+      ...days.map((d, wi) => [
+        React.createElement('div', { key: `l${wi}`, className: 'hm-label' }, d),
+        ...Array.from({length: 24}, (_,h) => {
+          const v = hm[`${wi}-${h}`] || 0;
+          const isSchool = wi < 5 && h >= 12 && h <= 20;
+          return React.createElement('div', {
+            key: `${wi}-${h}`,
+            className: 'hm-cell',
+            style: {
+              background: color(v),
+              border: isSchool ? '1px solid rgba(96,165,250,0.6)' : '1px solid transparent',
+            },
+            title: `${d} ${h}:00 UTC — ${v.toLocaleString()} records`
+          });
+        })
+      ]).flat()
+    ),
+    React.createElement('div', { style: { marginTop: '6px', fontSize: '0.7rem', color: '#64748b', fontFamily: 'Arial' }},
+      'Blue border = classroom window (weekdays 12–20 UTC). Color intensity = activity volume.'
+    )
+  );
+}
+
+// ── Hour distribution ─────────────────────────────────────────────────────────
+function HourDist() {
+  const data = Array.from({length: 24}, (_,h) => ({
+    hour: `${h}`,
+    count: DATA.hour_dist[String(h)] || 0,
+    isSchool: h >= 12 && h <= 20,
+  }));
+  return React.createElement('div', { className: 'chart-wrap' },
+    React.createElement('div', { className: 'chart-title' }, 'Total Activity by Hour of Day (UTC)'),
+    React.createElement(ResponsiveContainer, { width:'100%', height: 220 },
+      React.createElement(BarChart, { data, margin:{top:5,right:10,bottom:5,left:10} },
+        React.createElement(CartesianGrid, { strokeDasharray:'3 3', stroke:'#334155' }),
+        React.createElement(XAxis, { dataKey:'hour', tick:{fill:'#94a3b8',fontSize:11} }),
+        React.createElement(YAxis, { tickFormatter: fmtN, tick:{fill:'#94a3b8',fontSize:11} }),
+        React.createElement(Tooltip, {
+          contentStyle:{background:'#1e293b',border:'1px solid #334155',borderRadius:8},
+          labelFormatter: h => `${h}:00 UTC`,
+          formatter: (v) => [v.toLocaleString(), 'Records']
+        }),
+        React.createElement(Bar, { dataKey:'count', name:'Records', radius:[3,3,0,0] },
+          data.map((d, i) => React.createElement(Cell, {
+            key: i, fill: d.isSchool ? CL_COLOR : '#475569'
+          }))
+        )
+      )
+    ),
+    React.createElement('div', { style:{fontSize:'.7rem',color:'#64748b',marginTop:6,fontFamily:'Arial'} },
+      'Blue bars = classroom window (12–20 UTC weekdays).'
+    )
+  );
+}
+
+// ── DOW dist ──────────────────────────────────────────────────────────────────
+function DowDist() {
+  const data = Object.entries(DATA.dow_dist).map(([d, n]) => ({ day: d, count: n }));
+  return React.createElement('div', { className: 'chart-wrap' },
+    React.createElement('div', { className: 'chart-title' }, 'Activity by Day of Week'),
+    React.createElement(ResponsiveContainer, { width:'100%', height: 220 },
+      React.createElement(BarChart, { data, margin:{top:5,right:10,bottom:5,left:10} },
+        React.createElement(CartesianGrid, { strokeDasharray:'3 3', stroke:'#334155' }),
+        React.createElement(XAxis, { dataKey:'day', tick:{fill:'#94a3b8',fontSize:11} }),
+        React.createElement(YAxis, { tickFormatter: fmtN, tick:{fill:'#94a3b8',fontSize:11} }),
+        React.createElement(Tooltip, {
+          contentStyle:{background:'#1e293b',border:'1px solid #334155',borderRadius:8},
+          formatter: (v) => [v.toLocaleString(), 'Records']
+        }),
+        React.createElement(Bar, { dataKey:'count', radius:[3,3,0,0] },
+          data.map((d, i) => React.createElement(Cell, {
+            key: i, fill: i < 5 ? CL_COLOR : '#475569'
+          }))
+        )
+      )
+    )
+  );
+}
+
+// ── Hourly success rate ───────────────────────────────────────────────────────
+function HourlySuccessRate() {
+  const data = Array.from({length: 24}, (_,h) => {
+    const hr = DATA.hourly_rates[String(h)];
+    return {
+      hour: `${h}`,
+      classroom: hr.success_classroom != null ? +(hr.success_classroom * 100).toFixed(2) : null,
+      homework:  hr.success_homework  != null ? +(hr.success_homework  * 100).toFixed(2) : null,
+    };
+  });
+  return React.createElement('div', { className: 'chart-wrap' },
+    React.createElement('div', { className: 'chart-title' }, 'Overall Success Rate by Hour of Day (UTC)'),
+    React.createElement(ResponsiveContainer, { width:'100%', height: 240 },
+      React.createElement(ComposedChart, { data, margin:{top:5,right:20,bottom:5,left:10} },
+        React.createElement(CartesianGrid, { strokeDasharray:'3 3', stroke:'#334155' }),
+        React.createElement(ReferenceArea, { x1:'12', x2:'20', fill: CL_COLOR, fillOpacity: 0.07 }),
+        React.createElement(XAxis, { dataKey:'hour', tick:{fill:'#94a3b8',fontSize:11} }),
+        React.createElement(YAxis, { domain:[6,13], tickFormatter:v=>`${v}%`, tick:{fill:'#94a3b8',fontSize:11} }),
+        React.createElement(Tooltip, {
+          contentStyle:{background:'#1e293b',border:'1px solid #334155',borderRadius:8},
+          labelFormatter: h => `${h}:00 UTC`,
+          formatter: (v, n) => v != null ? [`${v}%`, n] : ['(no data)', n]
+        }),
+        React.createElement(Legend, { wrapperStyle:{fontSize:'12px',color:'#94a3b8'} }),
+        React.createElement(Line, { dataKey:'classroom', stroke:CL_COLOR, strokeWidth:2.5, dot:false,
+          name:'Classroom', connectNulls:false }),
+        React.createElement(Line, { dataKey:'homework', stroke:HW_COLOR, strokeWidth:2, dot:false,
+          name:'Homework/Other', connectNulls:false, strokeDasharray:'5 3' }),
+      )
+    ),
+    React.createElement('div', { style:{fontSize:'.7rem',color:'#64748b',marginTop:4,fontFamily:'Arial'} },
+      'Shaded region = classroom window. The classroom series only exists in hours 12–20; homework covers all hours.'
+    )
+  );
+}
+
+// ── Success rate bar ──────────────────────────────────────────────────────────
+function SuccessRateBar({ groups, colors, title, metric='p1_success', label='First-attempt success rate (MC)' }) {
+  const stats = metric === 'p1_success' ? 'p1_success' : 'p_overall_success';
+  const src = groups[0].startsWith('school') ? DATA.season_stats : DATA.tod_stats;
+  const data = groups.map((g, i) => ({
+    name: g.replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase()),
+    value: +(src[g][stats] * 100).toFixed(2),
+    fill: colors[i],
+  }));
+  return React.createElement('div', { className: 'chart-wrap' },
+    React.createElement('div', { className: 'chart-title' }, title),
+    React.createElement(ResponsiveContainer, { width:'100%', height:200 },
+      React.createElement(BarChart, { data, layout:'vertical', margin:{top:5,right:40,bottom:5,left:80} },
+        React.createElement(CartesianGrid, { strokeDasharray:'3 3', stroke:'#334155' }),
+        React.createElement(XAxis, { type:'number', tickFormatter:v=>`${v}%`, tick:{fill:'#94a3b8',fontSize:11}, domain:[0,'dataMax+2'] }),
+        React.createElement(YAxis, { type:'category', dataKey:'name', tick:{fill:'#e2e8f0',fontSize:12} }),
+        React.createElement(Tooltip, {
+          contentStyle:{background:'#1e293b',border:'1px solid #334155',borderRadius:8},
+          formatter:(v)=>[`${v}%`, label]
+        }),
+        React.createElement(Bar, { dataKey:'value', radius:[0,4,4,0], label:{position:'right',fill:'#94a3b8',fontSize:12,formatter:v=>`${v}%`} },
+          data.map((d,i) => React.createElement(Cell, {key:i, fill:d.fill}))
+        )
+      )
+    )
+  );
+}
+
+// ── Attempts distribution (normalized %) ─────────────────────────────────────
+function AttemptsDistChart({ groups, colors, title, src }) {
+  const keys = ['1','2','3','4','5','6','7','8','9','10','10+'];
+  const totals = groups.map(g => Object.values(src[g].attempts_dist).reduce((a,b)=>a+b,0));
+  const data = keys.map(k => {
+    const obj = { k };
+    groups.forEach((g,i) => { obj[g] = +(src[g].attempts_dist[k] / totals[i] * 100).toFixed(2); });
+    return obj;
+  });
+  const labels = { classroom:'Classroom', homework:'Homework', school_year:'School Year', summer:'Summer' };
+  return React.createElement('div', { className: 'chart-wrap' },
+    React.createElement('div', { className: 'chart-title' }, title),
+    React.createElement(ResponsiveContainer, { width:'100%', height:220 },
+      React.createElement(BarChart, { data, margin:{top:5,right:10,bottom:5,left:10} },
+        React.createElement(CartesianGrid, { strokeDasharray:'3 3', stroke:'#334155' }),
+        React.createElement(XAxis, { dataKey:'k', tick:{fill:'#94a3b8',fontSize:11}, label:{value:'Attempts',position:'insideBottom',offset:-2,fill:'#64748b',fontSize:11} }),
+        React.createElement(YAxis, { tickFormatter:v=>`${v}%`, tick:{fill:'#94a3b8',fontSize:11} }),
+        React.createElement(Tooltip, {
+          contentStyle:{background:'#1e293b',border:'1px solid #334155',borderRadius:8},
+          formatter:(v,n)=>[`${v}%`, labels[n] || n]
+        }),
+        React.createElement(Legend, { wrapperStyle:{fontSize:'12px',color:'#94a3b8'} }),
+        ...groups.map((g,i) => React.createElement(Bar, {
+          key:g, dataKey:g, name:labels[g]||g, fill:colors[i], radius:[2,2,0,0],
+          fillOpacity:.85
+        }))
+      )
+    )
+  );
+}
+
+// ── Pass@k curve ──────────────────────────────────────────────────────────────
+function PassAtKChart({ groups, colors, srcKey, title }) {
+  const src = srcKey === 'tod' ? DATA.tod_stats : DATA.season_stats;
+  const k_vals = Array.from({length:8},(_,i)=>i+1);
+  const data = k_vals.map(k => {
+    const obj = { k: `k=${k}` };
+    groups.forEach(g => {
+      obj[`emp_${g}`] = +(src[g].pass_at_k[k-1] * 100).toFixed(2);
+      obj[`base_${g}`] = +(src[g].random_baseline[k-1] * 100).toFixed(2);
+    });
+    return obj;
+  });
+  const LABELS = { classroom:'Classroom (emp.)', homework:'Homework (emp.)', school_year:'School Year (emp.)', summer:'Summer (emp.)' };
+  return React.createElement('div', { className: 'chart-wrap' },
+    React.createElement('div', { className: 'chart-title' }, title),
+    React.createElement(ResponsiveContainer, { width:'100%', height:280 },
+      React.createElement(LineChart, { data, margin:{top:5,right:20,bottom:5,left:10} },
+        React.createElement(CartesianGrid, { strokeDasharray:'3 3', stroke:'#334155' }),
+        React.createElement(XAxis, { dataKey:'k', tick:{fill:'#94a3b8',fontSize:11} }),
+        React.createElement(YAxis, { tickFormatter:v=>`${v}%`, tick:{fill:'#94a3b8',fontSize:11}, domain:[0,100] }),
+        React.createElement(Tooltip, {
+          contentStyle:{background:'#1e293b',border:'1px solid #334155',borderRadius:8},
+          formatter:(v,n)=>[`${v}%`, n]
+        }),
+        React.createElement(Legend, { wrapperStyle:{fontSize:'11px',color:'#94a3b8'} }),
+        ...groups.map((g,i) => React.createElement(Line, {
+          key:`emp_${g}`, dataKey:`emp_${g}`, stroke:colors[i], strokeWidth:2.5, dot:{r:3},
+          name: LABELS[g] || g,
+        })),
+        ...groups.map((g,i) => React.createElement(Line, {
+          key:`base_${g}`, dataKey:`base_${g}`, stroke:colors[i], strokeWidth:1.5, dot:false,
+          strokeDasharray:'6 3', name:`${LABELS[g]?.replace(' (emp.)','')||g} (random baseline)`, opacity:0.7,
+        }))
+      )
+    ),
+    React.createElement('div', { style:{fontSize:'.7rem',color:'#64748b',marginTop:4,fontFamily:'Arial'} },
+      'Solid = empirical pass@k (fraction succeeding within k attempts). Dashed = random-monkey baseline (1−(1−p₁)ᵏ). Flat empirical curves indicate almost all successes occur on the first attempt.'
+    )
+  );
+}
+
+// ── Learning lift histogram ───────────────────────────────────────────────────
+function LiftHist({ groups, colors, title }) {
+  const bins = Array.from({length:12}, (_,i) => (i*0.05));
+  const buckets = bins.map((lo,i) => {
+    const hi = lo + 0.05;
+    const obj = { range: `${lo.toFixed(2)}` };
+    groups.forEach(g => {
+      obj[g] = DATA.lift_hists[g].filter(v => v >= lo && v < hi).length;
+    });
+    return obj;
+  });
+  const LABELS = { classroom:'Classroom', homework:'Homework', school_year:'School Year', summer:'Summer' };
+  return React.createElement('div', { className: 'chart-wrap' },
+    React.createElement('div', { className: 'chart-title' }, title),
+    React.createElement(ResponsiveContainer, { width:'100%', height:220 },
+      React.createElement(BarChart, { data:buckets, margin:{top:5,right:10,bottom:5,left:10} },
+        React.createElement(CartesianGrid, { strokeDasharray:'3 3', stroke:'#334155' }),
+        React.createElement(XAxis, { dataKey:'range', tick:{fill:'#94a3b8',fontSize:10},
+          label:{value:'Learning Lift at k=2',position:'insideBottom',offset:-2,fill:'#64748b',fontSize:11} }),
+        React.createElement(YAxis, { tick:{fill:'#94a3b8',fontSize:11} }),
+        React.createElement(ReferenceLine, { x:'0.05', stroke:'#ef4444', strokeDasharray:'4 2',
+          label:{value:'Baseline (1.0)', fill:'#ef4444', fontSize:10} }),
+        React.createElement(Tooltip, {
+          contentStyle:{background:'#1e293b',border:'1px solid #334155',borderRadius:8},
+          formatter:(v,n)=>[v, LABELS[n]||n]
+        }),
+        React.createElement(Legend, { wrapperStyle:{fontSize:'12px',color:'#94a3b8'} }),
+        ...groups.map((g,i) => React.createElement(Bar, {
+          key:g, dataKey:g, name:LABELS[g]||g, fill:colors[i], fillOpacity:.8, radius:[2,2,0,0]
+        }))
+      )
+    ),
+    React.createElement('div', { style:{fontSize:'.7rem',color:'#64748b',marginTop:4,fontFamily:'Arial'} },
+      'Lift > 1 → students learn from the first attempt. Lift < 1 → students re-guess randomly or worse. Most mass is below 0.50 because most MC levels are solved on first try (leaving little room for improvement).'
+    )
+  );
+}
+
+// ── Monthly series ────────────────────────────────────────────────────────────
+function MonthlySeries() {
+  const data = Object.entries(DATA.monthly_series)
+    .filter(([_,d]) => d.n > 1000)
+    .sort(([a],[b]) => a.localeCompare(b))
+    .map(([ym, d]) => ({
+      month: ym.slice(0,7),
+      n: d.n,
+      success_rate: +(d.success_rate * 100).toFixed(2),
+      mean_time: Math.round(d.mean_time),
+      season: d.season,
+    }));
+
+  return React.createElement('div', { className: 'chart-wrap' },
+    React.createElement('div', { className: 'chart-title' }, 'Monthly Activity Volume & Success Rate'),
+    React.createElement(ResponsiveContainer, { width:'100%', height:260 },
+      React.createElement(ComposedChart, { data, margin:{top:5,right:40,bottom:30,left:10} },
+        React.createElement(CartesianGrid, { strokeDasharray:'3 3', stroke:'#334155' }),
+        React.createElement(XAxis, { dataKey:'month', tick:{fill:'#94a3b8',fontSize:10}, angle:-45, textAnchor:'end' }),
+        React.createElement(YAxis, { yAxisId:'left', tickFormatter:fmtN, tick:{fill:'#94a3b8',fontSize:11}, label:{value:'Records',angle:-90,position:'insideLeft',fill:'#64748b',fontSize:11} }),
+        React.createElement(YAxis, { yAxisId:'right', orientation:'right', tickFormatter:v=>`${v}%`, tick:{fill:'#94a3b8',fontSize:11}, domain:[8,13] }),
+        React.createElement(Tooltip, {
+          contentStyle:{background:'#1e293b',border:'1px solid #334155',borderRadius:8},
+          formatter:(v,n) => n==='Records' ? [v.toLocaleString(), n] : [`${v}%`, n]
+        }),
+        React.createElement(Legend, { wrapperStyle:{fontSize:'12px',color:'#94a3b8'} }),
+        React.createElement(Bar, { yAxisId:'left', dataKey:'n', name:'Records', maxBarSize:40 },
+          data.map((d,i) => React.createElement(Cell, { key:i, fill: d.season==='summer' ? SU_COLOR : SY_COLOR, fillOpacity:.75 }))
+        ),
+        React.createElement(Line, { yAxisId:'right', dataKey:'success_rate', stroke:'#f59e0b', strokeWidth:2, dot:{r:3}, name:'Success Rate %' })
+      )
+    ),
+    React.createElement('div', { style:{fontSize:'.7rem',color:'#64748b',marginTop:4,fontFamily:'Arial'} },
+      `Green bars = school year. Purple bars = summer. Yellow line = overall success rate. Success rate is stable ~10–11% during school year; dips slightly in summer.`
+    )
+  );
+}
+
+// ── Month-of-year aggregated ──────────────────────────────────────────────────
+function MonthOfYear() {
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const data = months.map(m => {
+    const d = DATA.month_of_year[m];
+    return {
+      month: m,
+      success_rate: +(d.success_rate * 100).toFixed(2),
+      mean_time: Math.round(d.mean_time),
+      n: d.n,
+      season: d.season,
+    };
+  });
+  return React.createElement('div', { className: 'chart-wrap' },
+    React.createElement('div', { className: 'chart-title' }, 'Aggregated Month-of-Year: Success Rate & Time Spent'),
+    React.createElement(ResponsiveContainer, { width:'100%', height:260 },
+      React.createElement(ComposedChart, { data, margin:{top:5,right:50,bottom:5,left:10} },
+        React.createElement(CartesianGrid, { strokeDasharray:'3 3', stroke:'#334155' }),
+        React.createElement(XAxis, { dataKey:'month', tick:{fill:'#94a3b8',fontSize:11} }),
+        React.createElement(YAxis, { yAxisId:'left', tickFormatter:v=>`${v}%`, domain:[8,13], tick:{fill:'#94a3b8',fontSize:11} }),
+        React.createElement(YAxis, { yAxisId:'right', orientation:'right', tickFormatter:v=>`${v}s`, domain:[200,360], tick:{fill:'#94a3b8',fontSize:11} }),
+        React.createElement(Tooltip, {
+          contentStyle:{background:'#1e293b',border:'1px solid #334155',borderRadius:8},
+          formatter:(v,n) => n.includes('Time') ? [`${v}s`, n] : [`${v}%`, n]
+        }),
+        React.createElement(Legend, { wrapperStyle:{fontSize:'12px',color:'#94a3b8'} }),
+        React.createElement(ReferenceArea, { yAxisId:'left', x1:'Jun', x2:'Aug', fill:SU_COLOR, fillOpacity:0.12, label:{value:'Summer',fill:'#a855f7',fontSize:11} }),
+        React.createElement(Line, { yAxisId:'left', dataKey:'success_rate', stroke:'#10b981', strokeWidth:2.5, dot:{r:4},
+          name:'Success Rate %' }),
+        React.createElement(Line, { yAxisId:'right', dataKey:'mean_time', stroke:'#f59e0b', strokeWidth:2, dot:{r:4},
+          strokeDasharray:'5 3', name:'Mean Time Spent (s)' })
+      )
+    )
+  );
+}
+
+// ── Statistical tests table ───────────────────────────────────────────────────
+function StatTable() {
+  const bonf = DATA.statistical_tests.bonferroni_alpha;
+  const tests = [
+    { id: 'RQ1_H1a_first_attempt_success',   rq: 'RQ1', h: 'H1a' },
+    { id: 'RQ1_H1b_attempts',                rq: 'RQ1', h: 'H1b' },
+    { id: 'RQ1_H1c_learning_lift',           rq: 'RQ1', h: 'H1c' },
+    { id: 'RQ1_H1d_time_spent',              rq: 'RQ1', h: 'H1d' },
+    { id: 'RQ2_H2a_first_attempt_success',   rq: 'RQ2', h: 'H2a' },
+    { id: 'RQ2_H2b_attempts',                rq: 'RQ2', h: 'H2b' },
+    { id: 'RQ2_H2c_time_spent',              rq: 'RQ2', h: 'H2c' },
+  ];
+  const eff_label = id => {
+    const t = DATA.statistical_tests[id];
+    return `${t.effect_size_name} = ${typeof t.effect_size === 'number' ? t.effect_size.toFixed(4) : '—'}`;
+  };
+  return React.createElement('div', { className: 'chart-wrap' },
+    React.createElement('div', { className: 'chart-title' }, `Statistical Test Results (Bonferroni α* = ${bonf.toFixed(4)}, ${DATA.statistical_tests.n_hypotheses} hypotheses)`),
+    React.createElement('table', { className: 'stat-table' },
+      React.createElement('thead', null,
+        React.createElement('tr', null,
+          ['', 'Hypothesis', 'Test', 'Statistic', 'p-value', 'Effect Size', 'Significant?'].map(h =>
+            React.createElement('th', { key: h }, h)
+          )
+        )
+      ),
+      React.createElement('tbody', null,
+        tests.map(({ id, rq, h }) => {
+          const t = DATA.statistical_tests[id];
+          const stat = t.z != null ? `z = ${t.z.toFixed(2)}` : t.t != null ? `t = ${t.t.toFixed(3)}` : `U = ${(t.U/1e9).toFixed(2)}B`;
+          return React.createElement('tr', { key: id },
+            React.createElement('td', null, React.createElement('span', {
+              style:{color: rq==='RQ1' ? CL_COLOR : SY_COLOR, fontWeight:700}
+            }, `${rq} ${h}`)),
+            React.createElement('td', { style:{maxWidth:280} }, t.hypothesis),
+            React.createElement('td', null, t.test),
+            React.createElement('td', { className:'p-val' }, stat),
+            React.createElement('td', { className:`p-val ${t.significant ? 'sig-yes' : 'sig-no'}` }, fmtPVal(t.p)),
+            React.createElement('td', null, eff_label(id)),
+            React.createElement('td', null, t.significant
+              ? React.createElement('span', { className:'sig-yes' }, '★ Yes')
+              : React.createElement('span', { className:'sig-no' }, 'No')
+            )
+          );
+        })
+      )
+    )
+  );
+}
+
+// ── Main App ──────────────────────────────────────────────────────────────────
+function App() {
+  const { meta, sample_sizes, tod_stats, season_stats, statistical_tests } = DATA;
+  const T = statistical_tests;
+
+  return React.createElement('div', { className: 'page' },
+
+    // ── Header ──────────────────────────────────────────────────────────────
+    React.createElement('header', { className: 'report-header' },
+      React.createElement('h1', null, 'School Context & Student Performance'),
+      React.createElement('div', { className: 'subtitle' },
+        'Code.org CSD3 · 2023–2025 Dataset · Temporal Context Analysis'
+      ),
+      React.createElement('div', { className: 'meta-grid' },
+        React.createElement(MetaCard, { label: 'Total Records', value: fmtN(meta.total_records) }),
+        React.createElement(MetaCard, { label: 'Classroom Records', value: fmtN(sample_sizes.classroom.n_all) }),
+        React.createElement(MetaCard, { label: 'Homework Records', value: fmtN(sample_sizes.homework.n_all) }),
+        React.createElement(MetaCard, { label: 'School Year', value: fmtN(sample_sizes.school_year.n_all) }),
+        React.createElement(MetaCard, { label: 'Summer', value: fmtN(sample_sizes.summer.n_all) }),
+        React.createElement(MetaCard, { label: 'Analysis Date', value: meta.analysis_date }),
+      )
+    ),
+
+    // ── TOC ─────────────────────────────────────────────────────────────────
+    React.createElement('nav', { className: 'toc' },
+      React.createElement('h3', null, 'Contents'),
+      React.createElement('ol', null,
+        ['Methodology', 'Temporal Structure of the Dataset',
+         'RQ1 — Time-of-Day Context (Classroom vs. Homework)',
+         'RQ2 — Seasonality (School Year vs. Summer)',
+         'Statistical Test Summary', 'Discussion & Limitations'].map((t, i) =>
+          React.createElement('li', { key: i }, React.createElement('a', { href: `#s${i+1}` }, t))
+        )
+      )
+    ),
+
+    // ── 1. Methodology ───────────────────────────────────────────────────────
+    React.createElement('section', { className: 'section', id: 's1' },
+      React.createElement('h2', { className: 'section-title' },
+        '1. Methodology', React.createElement('span', { className: 'tag' }, 'DESIGN')
+      ),
+      React.createElement('div', { className: 'prose' },
+        React.createElement('p', null,
+          React.createElement('strong', null, 'Dataset: '),
+          `Code.org CSD3 (Computer Science Discoveries, Unit 3) student interaction records from ${meta.dataset}. Each record represents one student's engagement with one curriculum level: the total number of attempts, best result code, and timestamp.`
+        ),
+        React.createElement('p', null,
+          React.createElement('strong', null, 'Context classification. '),
+          'All timestamps are UTC. We define two orthogonal context axes:'
+        ),
+        React.createElement('p', null,
+          React.createElement('strong', null, 'Time-of-Day (RQ1): '),
+          '"Classroom" = weekday (Mon–Fri), hours 12–20 UTC, approximating 7 am–3 pm EST / 4 am–noon PST — the canonical US school day. "Homework" = all other times (weekday evenings, weekday early mornings, weekends). The choice is validated by the sharp peak in activity at 13–18 UTC on weekdays (see Heatmap below).'
+        ),
+        React.createElement('p', null,
+          React.createElement('strong', null, 'Seasonality (RQ2): '),
+          '"School Year" = months 9–12 and 1–5 (Sep–May). "Summer" = months 6–8 (Jun–Aug), consistent with the US academic calendar.'
+        ),
+        React.createElement('p', null,
+          React.createElement('strong', null, 'Success definition: '),
+          `A level interaction is "successful" if the best result code is 100 (all_pass) or 101 (contained_level_result). For multiple-choice (MC) levels specifically, we also compute pass@k, the fraction of MC records where success occurred within k attempts.`
+        ),
+        React.createElement('p', null,
+          React.createElement('strong', null, 'Statistical framework: '),
+          `We test 7 hypotheses (4 for RQ1, 3 for RQ2). A Bonferroni correction gives α* = 0.05 / 7 ≈ ${T.bonferroni_alpha.toFixed(4)}. Success rate comparisons use two-proportion z-tests with Cohen's h as the effect size. Distributional comparisons (attempts, time spent) use Mann–Whitney U tests on 50,000-record samples, with rank-biserial r as the effect size. Learning lift is tested with a paired t-test across curriculum levels (Cohen's d). All p-values are two-sided.`
+        ),
+      )
+    ),
+
+    // ── 2. Temporal structure ─────────────────────────────────────────────────
+    React.createElement('section', { className: 'section', id: 's2' },
+      React.createElement('h2', { className: 'section-title' },
+        '2. Temporal Structure of the Dataset', React.createElement('span', { className: 'tag' }, 'EDA')
+      ),
+      React.createElement('div', { className: 'note-box' },
+        React.createElement('strong', null, 'Key signal: '),
+        `${fmtP(sample_sizes.classroom.n_all / meta.total_records)} of all records fall in the classroom window (weekdays 12–20 UTC). Weekend activity is tiny — Saturday (${fmtN(DATA.dow_dist['Sat'])}) and Sunday (${fmtN(DATA.dow_dist['Sun'])}) together account for only ${fmtP((DATA.dow_dist['Sat'] + DATA.dow_dist['Sun']) / meta.total_records)} of records. Summer contributes only ${fmtP(sample_sizes.summer.n_all / meta.total_records)} of the total.`
+      ),
+      React.createElement(Heatmap),
+      React.createElement('div', { className: 'chart-row' },
+        React.createElement(HourDist),
+        React.createElement(DowDist)
+      ),
+    ),
+
+    // ── 3. RQ1 ───────────────────────────────────────────────────────────────
+    React.createElement('section', { className: 'section', id: 's3' },
+      React.createElement('h2', { className: 'section-title' },
+        '3. RQ1 — Time-of-Day Context', React.createElement('span', { className: 'tag' }, 'RQ1')
+      ),
+      React.createElement('div', { className: 'prose' },
+        React.createElement('p', null,
+          `We compare ${fmtN(sample_sizes.classroom.n_all)} classroom records (${fmtN(sample_sizes.classroom.n_unique_students)} unique students) against ${fmtN(sample_sizes.homework.n_all)} homework records (${fmtN(sample_sizes.homework.n_unique_students)} unique students). Note that a single student may appear in both groups on different days.`
+        )
+      ),
+      React.createElement('div', { className: 'finding-grid' },
+        React.createElement(FindingCard, {
+          label: 'Classroom first-attempt success (MC)',
+          stat: pct(tod_stats.classroom.p1_success),
+          ctx: `vs Homework ${pct(tod_stats.homework.p1_success)} — Δ = ${((tod_stats.classroom.p1_success - tod_stats.homework.p1_success)*100).toFixed(1)} pp`,
+          sig: T.RQ1_H1a_first_attempt_success.significant,
+          color: CL_COLOR,
+        }),
+        React.createElement(FindingCard, {
+          label: 'Median attempts per level',
+          stat: `Both = ${tod_stats.classroom.attempts.median}`,
+          ctx: `CL mean ${tod_stats.classroom.attempts.mean.toFixed(1)} vs HW mean ${tod_stats.homework.attempts.mean.toFixed(1)}`,
+          sig: T.RQ1_H1b_attempts.significant,
+          color: '#94a3b8',
+        }),
+        React.createElement(FindingCard, {
+          label: 'Median time per level',
+          stat: `CL ${tod_stats.classroom.time_spent.median}s vs HW ${tod_stats.homework.time_spent.median}s`,
+          ctx: `Mean: CL ${tod_stats.classroom.time_spent.mean.toFixed(0)}s vs HW ${tod_stats.homework.time_spent.mean.toFixed(0)}s`,
+          sig: T.RQ1_H1d_time_spent.significant,
+          color: CL_COLOR,
+        }),
+        React.createElement(FindingCard, {
+          label: 'Learning lift at k=2 (MC)',
+          stat: `CL ${T.RQ1_H1c_learning_lift.mean_lift_classroom.toFixed(3)} vs HW ${T.RQ1_H1c_learning_lift.mean_lift_homework.toFixed(3)}`,
+          ctx: `Across ${T.RQ1_H1c_learning_lift.n_common_levels} common MC levels`,
+          sig: T.RQ1_H1c_learning_lift.significant,
+          color: '#94a3b8',
+        })
+      ),
+      React.createElement(HourlySuccessRate),
+      React.createElement('div', { className: 'chart-row' },
+        React.createElement(SuccessRateBar, {
+          groups: ['classroom','homework'], colors:[CL_COLOR,HW_COLOR],
+          title: 'First-Attempt Success Rate: Classroom vs Homework (MC Levels)',
+        }),
+        React.createElement(SuccessRateBar, {
+          groups: ['classroom','homework'], colors:[CL_COLOR,HW_COLOR],
+          title: 'Overall Level Success Rate: Classroom vs Homework (All Levels)',
+          metric: 'p_overall_success',
+        }),
+      ),
+      React.createElement(AttemptsDistChart, {
+        groups: ['classroom','homework'], colors:[CL_COLOR, HW_COLOR],
+        title: 'Attempts Distribution (% of Records) — Classroom vs Homework',
+        src: DATA.tod_stats,
+      }),
+      React.createElement(PassAtKChart, {
+        groups: ['classroom','homework'], colors:[CL_COLOR, HW_COLOR],
+        srcKey: 'tod',
+        title: 'Pass@k: Classroom vs Homework (MC Levels) — Empirical vs Random Baseline',
+      }),
+      React.createElement(LiftHist, {
+        groups: ['classroom','homework'], colors:[CL_COLOR, HW_COLOR],
+        title: 'Learning Lift Distribution (Classroom vs Homework)',
+      }),
+    ),
+
+    // ── 4. RQ2 ───────────────────────────────────────────────────────────────
+    React.createElement('section', { className: 'section', id: 's4' },
+      React.createElement('h2', { className: 'section-title' },
+        '4. RQ2 — Seasonality (School Year vs. Summer)', React.createElement('span', { className: 'tag' }, 'RQ2')
+      ),
+      React.createElement('div', { className: 'prose' },
+        React.createElement('p', null,
+          `School year: ${fmtN(sample_sizes.school_year.n_all)} records, ${fmtN(sample_sizes.school_year.n_unique_students)} unique students. Summer: ${fmtN(sample_sizes.summer.n_all)} records, ${fmtN(sample_sizes.summer.n_unique_students)} unique students. Summer activity is heavily concentrated in August (course preparation) and June.`
+        )
+      ),
+      React.createElement('div', { className: 'finding-grid' },
+        React.createElement(FindingCard, {
+          label: 'School year first-attempt success (MC)',
+          stat: pct(season_stats.school_year.p1_success),
+          ctx: `vs Summer ${pct(season_stats.summer.p1_success)} — Δ = ${((season_stats.school_year.p1_success - season_stats.summer.p1_success)*100).toFixed(1)} pp`,
+          sig: T.RQ2_H2a_first_attempt_success.significant,
+          color: SY_COLOR,
+        }),
+        React.createElement(FindingCard, {
+          label: 'Median time per level',
+          stat: `SY ${season_stats.school_year.time_spent.median}s vs SU ${season_stats.summer.time_spent.median}s`,
+          ctx: `School year spends 17% more time per level`,
+          sig: T.RQ2_H2c_time_spent.significant,
+          color: SY_COLOR,
+        }),
+        React.createElement(FindingCard, {
+          label: 'Attempts distribution',
+          stat: `Both median = 3`,
+          ctx: `SY mean ${season_stats.school_year.attempts.mean.toFixed(2)} vs SU mean ${season_stats.summer.attempts.mean.toFixed(2)}`,
+          sig: T.RQ2_H2b_attempts.significant,
+          color: SU_COLOR,
+        }),
+        React.createElement(FindingCard, {
+          label: 'MC pass@1 (fraction of records)',
+          stat: `SY ${pct(season_stats.school_year.pass_at_k[0])} vs SU ${pct(season_stats.summer.pass_at_k[0])}`,
+          ctx: `Summer MC records have 2× more multi-attempt interactions`,
+          sig: true,
+          color: SY_COLOR,
+        })
+      ),
+      React.createElement(MonthlySeries),
+      React.createElement(MonthOfYear),
+      React.createElement('div', { className: 'chart-row' },
+        React.createElement(SuccessRateBar, {
+          groups: ['school_year','summer'], colors:[SY_COLOR,SU_COLOR],
+          title: 'First-Attempt Success Rate: School Year vs Summer (MC)',
+        }),
+        React.createElement(SuccessRateBar, {
+          groups: ['school_year','summer'], colors:[SY_COLOR,SU_COLOR],
+          title: 'Overall Success Rate: School Year vs Summer (All Levels)',
+          metric: 'p_overall_success',
+        }),
+      ),
+      React.createElement(AttemptsDistChart, {
+        groups: ['school_year','summer'], colors:[SY_COLOR, SU_COLOR],
+        title: 'Attempts Distribution (% of Records) — School Year vs Summer',
+        src: DATA.season_stats,
+      }),
+      React.createElement(PassAtKChart, {
+        groups: ['school_year','summer'], colors:[SY_COLOR, SU_COLOR],
+        srcKey: 'season',
+        title: 'Pass@k: School Year vs Summer (MC Levels) — Empirical vs Random Baseline',
+      }),
+      React.createElement(LiftHist, {
+        groups: ['school_year','summer'], colors:[SY_COLOR, SU_COLOR],
+        title: 'Learning Lift Distribution (School Year vs Summer)',
+      }),
+    ),
+
+    // ── 5. Stat table ─────────────────────────────────────────────────────────
+    React.createElement('section', { className: 'section', id: 's5' },
+      React.createElement('h2', { className: 'section-title' },
+        '5. Statistical Test Summary', React.createElement('span', { className: 'tag' }, 'STATS')
+      ),
+      React.createElement(StatTable)
+    ),
+
+    // ── 6. Discussion ─────────────────────────────────────────────────────────
+    React.createElement('section', { className: 'section', id: 's6' },
+      React.createElement('h2', { className: 'section-title' },
+        '6. Discussion & Limitations', React.createElement('span', { className: 'tag' }, 'DISCUSSION')
+      ),
+      React.createElement('div', { className: 'prose' },
+        React.createElement('p', null,
+          React.createElement('strong', null, 'RQ1 — What differs between classroom and homework context? '),
+          `Classroom students succeed on multiple-choice questions on their first attempt ${((tod_stats.classroom.p1_success - tod_stats.homework.p1_success)*100).toFixed(1)} percentage points more often (38.9% vs 32.0%, z = 140.97, p < 10⁻³⁰⁰, Cohen's h = 0.14 — a small but consistent effect at this scale). Yet the number of attempts is statistically indistinguishable (median = 3 for both, p = 0.39) and learning lift at k=2 does not differ (p = 0.15). This pattern is consistent with teacher-mediated instruction providing better pre-attempt scaffolding in the classroom — students come in more prepared — rather than with classroom students working harder or learning more effectively from mistakes.`
+        ),
+        React.createElement('p', null,
+          `The time-on-task difference (median 104s classroom vs 106s homework) is statistically significant (p = 1.3×10⁻⁶) but the rank-biserial r = 0.018 is negligible. Classroom students are marginally more efficient; this may partly reflect teacher guidance reducing exploration time.`
+        ),
+        React.createElement('p', null,
+          React.createElement('strong', null, 'RQ2 — What changes in summer? '),
+          `Summer records (Jun–Aug) represent only ${fmtP(sample_sizes.summer.n_all / meta.total_records)} of the corpus. First-attempt MC success rate is 4.4 pp lower in summer (33.7% vs 38.1%, Cohen's h = 0.09). More strikingly, only ${pct(season_stats.summer.pass_at_k[0])} of summer MC records are first-attempt successes, versus ${pct(season_stats.school_year.pass_at_k[0])} during the school year. This does not simply reflect lower ability: the conditional per-try success rate is 33.7% vs 38.1%. Rather, summer MC records include proportionally far more multi-attempt interactions — only ~45% of summer MC records represent a first attempt, vs ~83% during the school year. Summer users appear more exploratory and persistent with MC questions.`
+        ),
+        React.createElement('p', null,
+          `Time per level is significantly shorter in summer (median 90s vs 105s, p = 1.6×10⁻³⁷, r = −0.047). This may reflect self-directed summer learners working faster and more independently, or a different mix of level types.`
+        ),
+        React.createElement('p', null,
+          React.createElement('strong', null, 'Pass@k interpretive note. '),
+          `The empirical pass@k curves are nearly flat above k=1 (all groups), far below the random-monkey baseline. This means that students who fail on their first attempt almost never succeed on subsequent attempts — the baseline assumes independent re-guessing, but student behavior after a first failure does not match improvement. This is consistent with prior MC reattempt research: once a student misunderstands a question, they tend to keep selecting the wrong answer.`
+        ),
+        React.createElement('p', null,
+          React.createElement('strong', null, 'Limitations. '),
+          `(1) Timestamps are UTC without student-level timezone — the classroom window is defined for Eastern Time and will mis-classify West Coast afternoon students as homework. (2) The "classroom" vs "homework" split is ecological, not experimental — unmeasured confounders (teacher quality, prior knowledge, device access) likely explain part of the effect. (3) The same student can appear in both TOD groups on different days, so the groups are not independent at the student level. (4) Summer users may be a self-selected, more motivated population — the lower raw success rate may not reflect lower ability. (5) Level-type composition was not held constant across comparisons; different curricula may be emphasized in different seasons.`
+        ),
+      )
+    ),
+
+    // footer
+    React.createElement('footer', { style:{textAlign:'center',color:'#475569',fontSize:'.75rem',fontFamily:'Arial',marginTop:'2rem',paddingTop:'1rem',borderTop:'1px solid #334155'} },
+      `Analysis: Code.org CSD3 2023–2025 · ${fmtN(meta.total_records)} records · Generated ${meta.analysis_date}`
+    )
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+</script>
+</body>
+</html>

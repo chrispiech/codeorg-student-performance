@@ -1,0 +1,7 @@
+# data — not committed
+school_hours_results.json
+
+# Python
+__pycache__/
+*.pyc
+.DS_Store
