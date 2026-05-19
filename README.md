@@ -104,23 +104,7 @@ Classroom students answered MC questions correctly on their first try **38.9%** 
 
 > **Interpretation:** Classroom students come better prepared — they succeed more on first try — but do not work harder or longer afterward. The reattempt behavior is identical.
 
-### 3.2 Attempts Distribution (H1b)
-
-Both groups have the same median (3 attempts) and same interquartile range (1–8). The Mann–Whitney U test finds no significant difference (p = 0.39). Students do not make fewer or more total attempts in the classroom — they just start stronger.
-
-### 3.3 Learning Lift at k=2 (H1c)
-
-![RQ1 Pass@k](figures/fig4_rq1_pak.png)
-
-The **learning lift** at k=2 is the ratio of empirical pass@2 to the random-monkey baseline (what you'd expect if students re-guessed randomly). A lift > 1 means students learned from their first attempt; lift < 1 means they did not.
-
-- Classroom mean lift: **0.179**
-- Homework mean lift: **0.185**
-- Difference not significant: p = 0.15, Cohen's d = −0.33 (across 21 common MC levels)
-
-**Crucially:** The empirical pass@k curves are nearly **flat above k=1** for both groups — the random baseline rises steeply while empirical success barely moves. Students who fail on attempt 1 almost never succeed on attempt 2. This is consistent with the "re-guessing is not learning" finding from prior MC reattempt research.
-
-### 3.4 Time Spent (H1d)
+### 3.2 Time Spent (H1d)
 
 The 2-second difference in median time (104s vs 106s) is statistically significant (p = 1.3×10⁻⁶) but the rank-biserial r = 0.018 is **negligible**. Classroom students are marginally faster, possibly due to teacher guidance reducing exploration time.
 
