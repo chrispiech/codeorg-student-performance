@@ -56,17 +56,16 @@
 
 ### Success Definition
 
-A level interaction is **successful** if `best_result ∈ {100, 101}` (codes for `all_pass` and `contained_level_result`). For multiple-choice (MC) levels, we also compute **pass@k**: the fraction of MC records where the student succeeded within k attempts.
+A level interaction is **successful** if `best_result ∈ {100, 101}` (codes for `all_pass` and `contained_level_result`).
 
 ### Statistical Framework
 
-Seven hypotheses were tested (4 for RQ1, 3 for RQ2). A **Bonferroni correction** gives α* = 0.05 / 7 ≈ **0.0071**.
+Six hypotheses were tested (3 for RQ1, 3 for RQ2). A **Bonferroni correction** gives α* = 0.05 / 6 ≈ **0.0083**.
 
 | Test type | Used for | Effect size metric |
 |---|---|---|
 | Two-proportion z-test | Success rate differences | Cohen's h |
 | Mann–Whitney U (50k samples) | Attempts & time distributions | Rank-biserial r |
-| Paired t-test across levels | Learning lift | Cohen's d |
 
 ---
 
@@ -130,24 +129,13 @@ School year students succeed on MC first attempts **38.1%** of the time vs. **33
 | Mean time per level | **231.8 s** | 208.7 s | +23.1 s |
 | MC records on first attempt | **~83%** | ~45% | — |
 
-### 4.2 The Summer MC Anomaly
+> Summer students retry MC questions far more often — only ~45% of summer MC records are first attempts vs ~83% during the school year. Summer users behave more exploratorily: they try, fail, and try again, while school-year students mostly attempt a question once and move on.
 
-The most striking finding is in **pass@k**:
-
-![RQ2 Pass@k](figures/fig9_rq2_pak.png)
-
-- School year pass@1 (fraction of all MC records that are first-attempt successes): **31.5%**
-- Summer pass@1: **15.0%**
-
-This **2× gap** is not explained by per-try ability alone (the conditional first-attempt rate is only 4.4 pp lower in summer). The key difference: in school year, ~83% of MC interactions are first-attempt records; in summer, only ~45% are. **Summer students retry MC questions far more often**, making the pool of MC records much richer in multi-attempt interactions.
-
-**What this means:** Summer users behave more exploratorily — they try, fail, and try again. During the school year, most students attempt an MC question once and move on (whether they passed or failed).
-
-### 4.3 Time Per Level (H2c)
+### 4.2 Time Per Level (H2c)
 
 Summer students spend significantly less time per level (median 90s vs 105s, p = 1.6×10⁻³⁷, r = −0.047). Combined with the more multi-attempt behavior, this suggests summer learners are engaging in shorter, more rapid-fire sessions rather than sustained focused work.
 
-### 4.4 Monthly Pattern
+### 4.3 Monthly Pattern
 
 Success rates are remarkably **stable across the school year** (~10–11%), with a modest dip in summer. August shows the lowest summer success rate (9.2%), consistent with self-directed pre-course learners encountering material cold. July shows an anomalous **11.8%** success rate — likely a small, self-selected population of motivated summer learners.
 
@@ -159,15 +147,14 @@ Success rates are remarkably **stable across the school year** (~10–11%), with
 |---|---|---|---|---|---|---|
 | **H1a** | First-attempt success: classroom vs. homework | Two-proportion z-test | z = 140.97 | < 10⁻³⁰⁰ | Cohen's h = 0.143 (small) | ★ Yes |
 | **H1b** | Attempts distribution: classroom vs. homework | Mann–Whitney U | U = 1.25×10⁹ | p = 0.3899 | r = 0.003 (negligible) | No |
-| **H1c** | Learning lift@2: classroom vs. homework | Paired t-test (21 levels) | t = −1.511 | p = 0.1463 | Cohen's d = −0.330 | No |
-| **H1d** | Time per level: classroom vs. homework | Mann–Whitney U | U = 1.23×10⁹ | p = 1.3×10⁻⁶ | r = 0.018 (negligible) | ★ Yes |
+| **H1c** | Time per level: classroom vs. homework | Mann–Whitney U | U = 1.23×10⁹ | p = 1.3×10⁻⁶ | r = 0.018 (negligible) | ★ Yes |
 | **H2a** | First-attempt success: school year vs. summer | Two-proportion z-test | z = 42.55 | < 10⁻³⁰⁰ | Cohen's h = 0.091 (small) | ★ Yes |
 | **H2b** | Attempts: school year vs. summer | Mann–Whitney U | U = 1.28×10⁹ | p = 8.8×10⁻¹¹ | r = −0.023 (small) | ★ Yes |
 | **H2c** | Time per level: school year vs. summer | Mann–Whitney U | U = 1.31×10⁹ | p = 1.6×10⁻³⁷ | r = −0.047 (small) | ★ Yes |
 
-> **Bonferroni-corrected threshold:** α* = 0.05 / 7 = **0.0071**
+> **Bonferroni-corrected threshold:** α* = 0.05 / 6 = **0.0083**
 >
-> 5 of 7 hypotheses are significant. The non-significant results (H1b, H1c) are the most actionable: *classroom and homework students do not differ in how hard they try or how much they learn from failure*.
+> 4 of 6 hypotheses are significant. The non-significant result (H1b) is notable: *classroom and homework students do not differ in how hard they try after a first failure*.
 
 ---
 
@@ -175,7 +162,7 @@ Success rates are remarkably **stable across the school year** (~10–11%), with
 
 ### What differs between classroom and homework?
 
-Classroom students succeed on MC first attempts **6.9 pp more often** — a small but consistent effect at this scale. Yet the number of attempts is statistically indistinguishable and learning lift does not differ. This pattern is consistent with **teacher-mediated instruction providing better pre-attempt scaffolding**: students in class come more prepared, not more persistent or more capable of correcting errors mid-attempt.
+Classroom students succeed on MC first attempts **6.9 pp more often** — a small but consistent effect at this scale. Yet the number of attempts is statistically indistinguishable. This pattern is consistent with **teacher-mediated instruction providing better pre-attempt scaffolding**: students in class come more prepared, not more persistent.
 
 The time difference (2 s median) is significant only because of the massive sample size. It is practically meaningless.
 
@@ -187,10 +174,6 @@ Summer represents a qualitatively different engagement mode:
 - **Lower first-attempt success** (33.7% vs 38.1%) — possibly reflecting self-directed learners without instructional support
 
 The summer users are likely a **self-selected, more motivated population** (voluntarily engaging without class requirements), which may suppress how large the performance gap would otherwise be.
-
-### The pass@k finding
-
-Across all groups, the empirical pass@k curve is nearly flat above k=1. Students who fail on their first MC attempt almost never improve on subsequent attempts — the random-monkey baseline (which assumes independent re-guessing) rises far faster than the observed data. This reinforces the value of getting MC questions right the first time via proper preparation.
 
 ### Limitations
 
